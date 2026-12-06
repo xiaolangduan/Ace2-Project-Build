@@ -64,6 +64,7 @@ on:
           - oneplus_15t
           - oneplus_pad_3_pro
           - oneplus_pad_4
+          - oneplus_pad5_pro_b
           - oneplus_ace6_ultra
       SUSFS_CI:
         type: choice
