@@ -500,6 +500,14 @@ jobs:
           FILE: ${{ github.event.inputs.FILE }}
         run: |
           cd kernel_workspace
+          # Pad5 Pro直接git克隆官方源码，跳过repo
+          if [[ "$FILE" == "oneplus_pad5_pro_b" ]]; then
+            mkdir -p kernel_platform
+            cd kernel_platform
+            git clone --depth=1 https://github.com/OnePlusOSS/android_kernel_oneplus_sm8850.git common
+            git clone --depth=1 https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8850.git modules
+            exit 0
+          fi
           mkdir -p .repo/manifests
           cp "$GITHUB_WORKSPACE/.repo/manifests_fallback/${FILE}.xml" ".repo/manifests/${FILE}.xml"
           BASE_URL="https://github.com/${MANIFEST_REPO}/${MANIFEST_REPO_NAME}.git"
