@@ -243,6 +243,20 @@ jobs:
         run: |
           set -e
           cd "$GITHUB_WORKSPACE"
+          # Pad5 Pro固定参数，跳过未更新的manifest解析
+          if [[ "$FILE" == "oneplus_pad5_pro_b" ]]; then
+            echo "CPU=sm8850" >> $GITHUB_ENV
+            echo "ANDROID_VERSION=16.0.0" >> $GITHUB_ENV
+            echo "ANDROID_SHORT_VERSION=16" >> $GITHUB_ENV
+            echo "CPUD=sm8850" >> $GITHUB_ENV
+            echo "BUILD_METHOD=gki" >> $GITHUB_ENV
+            echo "KMI=android16-6.11" >> $GITHUB_ENV
+            echo "KERNEL_VERSION=6.11" >> $GITHUB_ENV
+            echo "MANIFEST_REPO=OnePlusOSS" >> $GITHUB_ENV
+            echo "MANIFEST_BRANCH=oneplus/sm8850" >> $GITHUB_ENV
+            echo "value=OnePlusPad5Pro_Android16.0.0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ "$FILE" =~ ^(.+)_([a-zA-Z])$ ]]; then
             FILE_CONF="${BASH_REMATCH[1]}"
           else
