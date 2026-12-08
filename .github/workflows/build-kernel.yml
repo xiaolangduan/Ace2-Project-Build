@@ -1284,6 +1284,12 @@ jobs:
           perl -0pi -e 's/DEFINE_READAHEAD\((\w+),\s*([^,]+?),\s*([^,]+?),\s*([^,)]+?)\);/DEFINE_READAHEAD($1, $2, NULL, $3, $4);/g' fs/f2fs/file.c
           echo "--- 修正后 DEFINE_READAHEAD 调用 ---"
           grep -n "DEFINE_READAHEAD" fs/f2fs/file.c || true
+          if [ -d drivers/soc/oplus ]; then
+            for f in $(grep -rl "blk_fill_rwbs" drivers/soc/oplus 2>/dev/null); do
+              perl -0pi -e 's/blk_fill_rwbs\((.*?),\s*RWBS_LEN\);/blk_fill_rwbs($1);/g; s/blk_fill_rwbs\((.*?),\s*bio \? bio_sectors\(bio\) : 0\);/blk_fill_rwbs($1);/g' "$f"
+              echo "✅ 已修正 blk_fill_rwbs 调用: $f"
+            done
+          fi
           echo "KCFLAGS=-Wno-incompatible-function-pointer-types" >> $GITHUB_ENV
 
       - name: Build Kernel FAST
