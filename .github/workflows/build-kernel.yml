@@ -1290,6 +1290,15 @@ jobs:
               echo "✅ 已修正 blk_fill_rwbs 调用: $f"
             done
           fi
+          cd "$GITHUB_WORKSPACE"
+          echo "=== 搜索整个 kernel_platform 中的 blk_fill_rwbs 3参数调用 ==="
+          HIT=0
+          for f in $(grep -rl "blk_fill_rwbs" kernel_workspace/kernel_platform --include=*.c 2>/dev/null); do
+            perl -0pi -e 's/blk_fill_rwbs\((.*?),\s*RWBS_LEN\);/blk_fill_rwbs($1);/g; s/blk_fill_rwbs\((.*?),\s*bio \? bio_sectors\(bio\) : 0\);/blk_fill_rwbs($1);/g' "$f"
+            echo "✅ 已修正: $f"
+            HIT=$((HIT+1))
+          done
+          echo "共处理 $HIT 个文件"
           echo "KCFLAGS=-Wno-incompatible-function-pointer-types" >> $GITHUB_ENV
 
       - name: Build Kernel FAST
