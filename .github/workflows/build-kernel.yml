@@ -1267,6 +1267,25 @@ jobs:
             grep -nE '\(char \*\)(strstr|strchr)' "$f" || echo "✅ 匹配失败，当前云控ubuntu版本无需此操作"
           fi
 
+      - name: Pre-build Compatibility Fix
+        run: |
+          COMMON="kernel_workspace/kernel_platform/common"
+          if [ ! -d "$COMMON/fs/f2fs" ]; then
+            echo "未找到 f2fs 目录，跳过兼容修复"
+            exit 0
+          fi
+          cd "$COMMON"
+          if ! grep -q "FI_NO_PREALLOC" fs/f2fs/f2fs.h; then
+            sed -i 's/^\([[:space:]]*\)FI_NO_ALLOC,/\1FI_NO_ALLOC,\n\1FI_NO_PREALLOC,/' fs/f2fs/f2fs.h
+            echo "✅ f2fs.h: 已补充 FI_NO_PREALLOC"
+          else
+            echo "ℹ️ f2fs.h: FI_NO_PREALLOC 已存在"
+          fi
+          perl -0pi -e 's/DEFINE_READAHEAD\((\w+),\s*([^,]+?),\s*([^,]+?),\s*([^,)]+?)\);/DEFINE_READAHEAD($1, $2, NULL, $3, $4);/g' fs/f2fs/file.c
+          echo "--- 修正后 DEFINE_READAHEAD 调用 ---"
+          grep -n "DEFINE_READAHEAD" fs/f2fs/file.c || true
+          echo "KCFLAGS=-Wno-incompatible-function-pointer-types" >> $GITHUB_ENV
+
       - name: Build Kernel FAST
         if: ${{ github.event.inputs.FAST_BUILD == 'true' }}
         id: fast_build
