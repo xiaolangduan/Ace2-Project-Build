@@ -1284,21 +1284,18 @@ jobs:
           perl -0pi -e 's/DEFINE_READAHEAD\((\w+),\s*([^,]+?),\s*([^,]+?),\s*([^,)]+?)\);/DEFINE_READAHEAD($1, $2, NULL, $3, $4);/g' fs/f2fs/file.c
           echo "--- 修正后 DEFINE_READAHEAD 调用 ---"
           grep -n "DEFINE_READAHEAD" fs/f2fs/file.c || true
-          if [ -d drivers/soc/oplus ]; then
-            for f in $(grep -rl "blk_fill_rwbs" drivers/soc/oplus 2>/dev/null); do
-              perl -0pi -e 's/blk_fill_rwbs\((.*?),\s*RWBS_LEN\);/blk_fill_rwbs($1);/g; s/blk_fill_rwbs\((.*?),\s*bio \? bio_sectors\(bio\) : 0\);/blk_fill_rwbs($1);/g' "$f"
-              echo "✅ 已修正 blk_fill_rwbs 调用: $f"
-            done
-          fi
           cd "$GITHUB_WORKSPACE"
-          echo "=== 搜索整个 kernel_platform 中的 blk_fill_rwbs 3参数调用 ==="
+          echo "=== 全局修复 blk_fill_rwbs 3参数调用（跟随符号链接） ==="
           HIT=0
-          for f in $(grep -rl "blk_fill_rwbs" kernel_workspace/kernel_platform --include=*.c 2>/dev/null); do
-            perl -0pi -e 's/blk_fill_rwbs\((.*?),\s*RWBS_LEN\);/blk_fill_rwbs($1);/g; s/blk_fill_rwbs\((.*?),\s*bio \? bio_sectors\(bio\) : 0\);/blk_fill_rwbs($1);/g' "$f"
-            echo "✅ 已修正: $f"
+          for f in $(grep -Rl --include=*.c "blk_fill_rwbs(" kernel_workspace 2>/dev/null | grep -vE "/out/|bazel-out|/\.git/"); do
+            perl -0pi -e 's/blk_fill_rwbs\(([^;]*?),\s*RWBS_LEN\);/blk_fill_rwbs($1);/g' "$f"
+            perl -0pi -e 's/blk_fill_rwbs\(([^;]*?),\s*bio \? bio_sectors\(bio\) : 0\);/blk_fill_rwbs($1);/g' "$f"
+            echo "✅ 已处理: $f"
             HIT=$((HIT+1))
           done
           echo "共处理 $HIT 个文件"
+          echo "--- 校验 abnormal_io.c ---"
+          grep -Rn "blk_fill_rwbs" kernel_workspace/vendor/oplus/kernel/storage/common/io_metrics/abnormal_io.c 2>/dev/null || echo "⚠️ 未找到 abnormal_io.c"
           echo "KCFLAGS=-Wno-incompatible-function-pointer-types" >> $GITHUB_ENV
 
       - name: Build Kernel FAST
