@@ -720,6 +720,8 @@ jobs:
           [[ -n "$KSU_CUSTOM_TAG" ]] && echo "自定义版本标识: $KSU_CUSTOM_TAG" || echo "自定义版本标识: 未启用"
           [[ -n "$MANUAL_HASH" ]] && echo "手动指定 hash: $MANUAL_HASH" || echo "手动指定 hash: 未启用"
 
+          # 镜像源 git.zako.shirkneko.top 不稳定(常返500)，统一重定向到 GitHub 官方仓库
+          git config --global url."https://github.com/SukiSU-Nova/SukiSU-Nova".insteadOf "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU"
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/${KSU_MANAGER_BRANCH}/kernel/setup.sh" | bash -s "$KSU_BUILTIN_BRANCH"
           if [ -d common/drivers ]; then
             DRV=common/drivers
